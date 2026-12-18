@@ -1,0 +1,25 @@
+{
+  "objective": "State the review question in one sentence (PICO).",
+  "email": "your.email@example.com",
+  "ncbi_api_key": "",
+  "date_from": "2000-01-01",
+  "date_to": "2026-12-31",
+  "languages": "any",
+  "pubmed": {
+    "query": "(\"Shock, Septic\"[Mesh] OR \"septic shock\"[tiab]) AND (\"Adrenal Cortex Hormones\"[Mesh] OR hydrocortisone[tiab] OR corticosteroid*[tiab]) AND (randomized controlled trial[pt] OR randomi*[tiab])",
+    "max": 2000
+  },
+  "pmc": {
+    "query": "(\"septic shock\"[Abstract] OR \"septic shock\"[Title]) AND (hydrocortisone OR corticosteroid*) AND randomi*",
+    "open_access_only": true,
+    "max": 1000
+  },
+  "koreamed": {
+    "query": "septic[ALL] AND shock[ALL] AND (hydrocortisone[ALL] OR corticosteroid[ALL])",
+    "max": 500
+  },
+  "crossref": {
+    "query": "septic shock hydrocortisone corticosteroid randomized trial",
+    "max": 200
+  }
+}

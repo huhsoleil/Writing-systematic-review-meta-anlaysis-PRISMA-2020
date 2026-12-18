@@ -1,0 +1,2 @@
+ref,study,year,country,design,setting,n_total,n_intervention,n_control,population,intervention,comparator,outcomes,follow_up,funding,registration,source_location
+12,Study A,2021,Korea,RCT (multicentre),Surgical ICU,298,150,148,Adults with septic shock after emergency laparotomy,Hydrocortisone 200 mg/day for 7 days,Placebo,28-day mortality; shock reversal,90 d,Public,NCT00000000,FICTIONAL example row - delete

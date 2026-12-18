@@ -1,0 +1,5 @@
+outcome,study,year,ref,design,subgroup,rob_overall,type,event_e,n_e,event_c,n_c,mean_e,sd_e,mean_c,sd_c,te,se_te,sm,source_location,notes
+28-day mortality,Study A,2021,12,RCT,Surgical ICU,low,binary,40,150,52,148,,,,,,,,"Table 2, p. 5",FICTIONAL example row - delete
+28-day mortality,Study B,2023,13,RCT,Mixed ICU,some concerns,binary,61,210,70,205,,,,,,,,"Table 3",FICTIONAL example row - delete
+Time to shock reversal (days),Study B,2023,13,RCT,Mixed ICU,some concerns,continuous,,210,,205,3.1,1.9,4.0,2.4,,,,"Table 3",FICTIONAL example row - delete
+90-day mortality,Study C,2024,14,RCT,Surgical ICU,high,generic,,,,,,,,,-0.105,0.061,HR,"Fig. 2",FICTIONAL; te = log(HR); se = (log(UCL)-log(LCL))/3.92

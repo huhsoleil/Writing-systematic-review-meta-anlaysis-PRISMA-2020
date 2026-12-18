@@ -1,0 +1,2 @@
+outcome,studies,participants,design,risk_of_bias,inconsistency,indirectness,imprecision,publication_bias,relative_effect_95ci,absolute_effect_per_1000,certainty,reasons
+28-day mortality,3,1200,RCT,not serious,not serious,not serious,serious,undetected,"RR 0.90 (0.75–1.08)","FICTIONAL: 30 fewer (from 75 fewer to 24 more)",Moderate,Downgraded once for imprecision (CI includes no effect)
