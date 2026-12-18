@@ -20,9 +20,10 @@
 #   software.txt              R and package versions for the Methods section
 #
 # Model (state these in Synthesis methods, PRISMA item 13d):
-#   random effects; REML estimator of tau^2; Hartung-Knapp adjustment of the CI;
-#   Mantel-Haenszel for binary outcomes (inverse variance for continuous/generic);
-#   I^2, tau^2 and Cochran Q for heterogeneity; 95% prediction interval when k >= 3;
+#   random-effects inverse-variance model; REML estimator of tau^2; Hartung-Knapp(-Sidik-Jonkman)
+#   adjustment of the CI with the ad hoc variance correction (never narrower than the Wald CI);
+#   0.5 continuity correction for zero cells; I^2, tau^2 and Cochran Q for heterogeneity;
+#   95% prediction interval (HK-based, t distribution with k-1 df) when k >= 3;
 #   Egger test (Harbord for odds ratios) for small-study effects when k >= 10.
 
 suppressPackageStartupMessages({
@@ -55,6 +56,8 @@ dat$label <- ifelse(is.na(dat$year) | dat$year == "", dat$study, paste0(dat$stud
 
 relative <- function(sm) sm %in% c("RR", "OR", "HR", "IRR", "ROM")
 fmt <- function(x, d = 2) ifelse(is.na(x), "NA", formatC(x, format = "f", digits = d))
+fmt_tau <- function(x) ifelse(is.na(x), "NA", ifelse(x > 0 & x < 0.001, "<0.001", formatC(x, format = "f", digits = 3)))
+ci <- function(lo, hi) if (!is.na(lo) && lo < 0) paste0(fmt(lo), " to ", fmt(hi)) else paste0(fmt(lo), "\u2013", fmt(hi))
 fmtp <- function(p) ifelse(is.na(p), "NA", ifelse(p < 0.001, "<0.001", formatC(p, format = "f", digits = 3)))
 safe <- function(expr) tryCatch(expr, error = function(e) NULL)
 slug <- function(s) gsub("[^A-Za-z0-9]+", "_", s)
@@ -62,7 +65,12 @@ slug <- function(s) gsub("[^A-Za-z0-9]+", "_", s)
 fit_one <- function(d) {
   type <- tolower(d$type[1])
   common_args <- list(studlab = d$label, data = d, common = FALSE, random = TRUE,
-                      method.tau = "REML", method.random.ci = "HK", prediction = nrow(d) >= 3)
+                      method.tau = "REML", method.random.ci = "HK", adhoc.hakn.ci = "se",
+                      prediction = nrow(d) >= 3)
+  if (packageVersion("meta") >= "7.0-0") {  # HK-based prediction interval (meta >= 7)
+    common_args$method.predict <- "HK"
+    common_args$adhoc.hakn.pi <- "se"
+  }
   if (type == "binary") {
     do.call(metabin, c(list(event.e = d$event_e, n.e = d$n_e, event.c = d$event_c, n.c = d$n_c,
                             sm = sm_bin, method = "MH"), common_args))
@@ -130,8 +138,8 @@ for (oc in unique(dat$outcome)) {
   h <- max(1500, 600 + 160 * k)
   png(file.path(outdir, paste0("forest_", slug(oc), ".png")), width = 3000, height = h, res = 300)
   safe(forest(m, prediction = k >= 3, print.tau2 = TRUE, print.I2 = TRUE,
-              label.left = "Favours intervention", label.right = "Favours control",
-              leftcols = if (tolower(d$type[1]) == "binary") c("studlab", "event.e", "n.e", "event.c", "n.c") else NULL))
+              label.e = "Intervention", label.c = "Control",
+              label.left = "Favours intervention", label.right = "Favours control"))
   dev.off()
 
   rows[[length(rows) + 1]] <- data.frame(
@@ -148,16 +156,22 @@ for (oc in unique(dat$outcome)) {
   } else if ((relative(m$sm) && lo > 1) || (!relative(m$sm) && lo > 0)) {
     " The pooled estimate was above the null value."
   } else " The confidence interval included the null value."
-  sent <- paste0("For ", oc, ", ", k, " studies (", ntot, " participants) were pooled: ", m$sm, " ", fmt(est),
-                 " (95% CI, ", fmt(lo), "-", fmt(hi), "; P=", fmtp(m$pval.random), "; I2=", fmt(m$I2 * 100, 0),
-                 "%, tau2=", fmt(m$tau2, 3), ")", ifelse(k >= 3, paste0("; 95% prediction interval, ", fmt(pil), "-", fmt(piu)), ""),
-                 ".", dir_txt)
+  npart <- if (ntot > 0) paste0(" (", ntot, " participants)") else " (participant numbers not extracted)"
+  if (k == 1) {
+    sent <- paste0("For ", oc, ", only one study", npart, " contributed: ", m$sm, " ", fmt(est),
+                   " (95% CI, ", ci(lo, hi), "; P=", fmtp(m$pval.random), "); no pooling was done.")
+  } else {
+    sent <- paste0("For ", oc, ", ", k, " studies", npart, " were pooled: ", m$sm, " ", fmt(est),
+                   " (95% CI, ", ci(lo, hi), "; P=", fmtp(m$pval.random), "; I2=", fmt(m$I2 * 100, 0),
+                   "%, tau2", ifelse(grepl("^<", fmt_tau(m$tau2)), "", "="), fmt_tau(m$tau2), ")",
+                   ifelse(k >= 3, paste0("; 95% prediction interval, ", ci(pil, piu)), ""), ".", dir_txt)
+  }
   if (!is.na(loo_min)) sent <- paste0(sent, " Leave-one-out estimates ranged from ", fmt(loo_min), " to ", fmt(loo_max), ".")
   if (!is.na(sens[1])) sent <- paste0(sent, " Excluding studies at high risk of bias (", sens[1], " studies left) gave ",
-                                      m$sm, " ", fmt(sens[2]), " (95% CI, ", fmt(sens[3]), "-", fmt(sens[4]), ").")
+                                      m$sm, " ", fmt(sens[2]), " (95% CI, ", ci(sens[3], sens[4]), ").")
   if (!is.na(p_sub)) sent <- paste0(sent, " Test for subgroup differences: P=", fmtp(p_sub), ".")
   if (!is.na(egger)) sent <- paste0(sent, " Small-study effects test: P=", fmtp(egger), ".")
-  if (k < 10) sent <- paste0(sent, " With fewer than 10 studies, funnel-plot asymmetry was not tested.")
+  if (k > 1 && k < 10) sent <- paste0(sent, " With fewer than 10 studies, funnel-plot asymmetry was not tested.")
   md <- c(md, paste0("## ", oc), "", sent, "", paste0("Figure: forest_", slug(oc), ".png"), "")
 }
 

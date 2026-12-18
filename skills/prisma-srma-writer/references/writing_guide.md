@@ -58,10 +58,11 @@ Meta-analyses) guidelines [n]." Then registration (item 24a–c): "The protocol 
 * **Synthesis methods** (item 13a–f):
   13a which studies entered each synthesis; 13b conversions (median/IQR to mean/SD, zero-cell correction);
   13c tables and forest plots; 13d model and rationale — "Random-effects meta-analysis was performed because
-  clinical and methodological diversity was expected. The between-study variance (τ2) was estimated with restricted
-  maximum likelihood and 95% CIs with the Hartung-Knapp method; binary outcomes were pooled with the Mantel-Haenszel
-  method. Heterogeneity was quantified with τ2, I2 and Cochran Q, and 95% prediction intervals were calculated when
-  three or more studies were pooled. Analyses used R (version x) with the meta package (version y)" (versions from
+  clinical and methodological diversity was expected. Effect estimates were pooled with the inverse-variance method;
+  the between-study variance (τ2) was estimated with restricted maximum likelihood and 95% CIs with the
+  Hartung-Knapp-Sidik-Jonkman method with an ad hoc variance correction. A continuity correction of 0.5 was applied
+  to studies with zero events. Heterogeneity was quantified with τ2, I2 and Cochran Q, and Hartung-Knapp-based 95%
+  prediction intervals were calculated when three or more studies were pooled. Analyses used R (version x) with the meta package (version y)" (versions from
   meta/software.txt); 13e subgroup analyses (pre-specified factors, interaction test); 13f sensitivity analyses
   (leave-one-out, excluding high risk of bias). Label post hoc analyses as post hoc.
 * **Reporting bias assessment** (item 14): funnel plot and Egger test (Harbord for OR) only when ≥ 10 studies;
